@@ -1,7 +1,7 @@
 
 # A Preliminary Definition of Hypogroups
 
-This repository contains a rough outline of novel, almost algebraic structures we call "hypogroups". Our research efforts will not result in a complete, polished paper in the foreseeable future; so for now, we simply present the core idea as succinctly we can, here:
+This repository contains a rough outline of novel, almost algebraic structures we call "hypogroups". Our research efforts will not result in a complete, polished paper in the foreseeable future; so for now, we simply present the core idea as succinctly as we can, here:
 
 [preliminary-definition-of-hypogroups.pdf](preliminary-definition-of-hypogroups.pdf)
 

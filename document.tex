@@ -1,0 +1,537 @@
+
+\documentclass{article}
+
+\usepackage{mathematics}
+
+\addbibresource{bibliography.bib}
+
+
+
+\newcommand{\Msc}{\mathsf{Msc}}
+\newcommand{\cMsc}{\mathsf{cMsc}}
+
+\newcommand{\SetR}{{\mathbb{S}\mathrm{et}}}
+\newcommand{\IMonR}{{\mathbb{IM}\mathrm{on}}}
+\newcommand{\PosR}{{\mathbb{P}\mathrm{os}}}
+\newcommand{\RGrpR}{{\mathbb{RG}\mathrm{rp}}}
+
+
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cS}{\mathcal{S}}
+
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cZ}{\mathcal{Z}}
+
+
+
+\newcommand{\fM}{\mathfrak{M}}
+
+
+
+\title{\textbf{A Preliminary Definition of Hypogroups}}
+\author{Liam Bohocki-Rackotch}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+In order to reintroduce a useful notion of associativity to Nakamura's and Reyes' mosaics, we generalize to the setting of polyadic hyperoperations, and define ``hypogroups'' as certain lax 2-algebras over a specific colax 2-monad.
+\end{abstract}
+
+\tableofcontents
+
+
+
+\section{Introduction}
+
+Current models of \(\F_1\)-modules capture various aspects of algebra below \(\Z\), but so far, no model seems to yield the desired absolute arithmetic surface \(\Z\otimes_{\F_1}\Z\). One possible obstruction might be the apparent tension between partiality and multivaluedness of generalized associative operations. This minimal, expository note presents the central definition of a new, potential model which does, in fact, admit objects with simultaneously partial and multivalued generalized associative operations.
+
+
+
+\subsection{Motivation}
+
+In \cite{CHS}, Nakamura and Reyes investigate the categories \(\Msc\) and \(\cMsc\) of so-called (commutative) mosaics, as well as other non-associative generalizations of hypergroups. On page 5, they pose the question:
+\begin{displayquote}
+Is there a useful subcategory of ``weakly associative'' objects in \(\Msc\) (or \(\cMsc\)) that retains good categorical properties while keeping some measure of algebraic constraint on the structures?
+\end{displayquote}
+After several unsuccessful attempts at answering this question directly, we set out to generalize binary hyperoperations to polyadic ones, where lax associativity of 2-algebras serves as a rather natural candidate for ``weak associativity''. The respective successes and shortcomings of Lorscheid's (ordered) blueprints \cite{UAT} and of Durov's commutative algebraic monads \cite{NAAG} further motivate the study of monadic associativity for hyperoperations acting on polyadic formal expressions.
+
+
+
+\subsection{Overview}
+
+In order to construct the somewhat technical colax 2-monad \(\fM^\sharp\) over which hypogroups will be lax 2-algebras, we will employ certain partially ordered involution monoids which we call ``regroups''. They will give rise to formal weak inversion in our 2-algebras and allow for the appropriate generalization of reversibility of hyperstructures.
+
+To account for partiality and multivaluedness, the evaluation morphisms of these 2-algebras must be suitably compatible relations instead of maps, so we will make use of:
+\begin{enumerate}
+\item the 2-poset \(\SetR\) of sets and relations,
+\item the 2-poset \(\PosR\) of posets and order bimodules,
+\item the 2-poset \(\IMonR\) of involution monoids and homomorphic relations, and
+\item the 2-poset \(\RGrpR\) of regroups and homomorphic order bimodules.
+\end{enumerate}
+In particular, the next section describes constructions of the 2-functors and 2-adjunctions
+\[\begin{tikzcd}[row sep=2em, column sep=1.5em]
+\SetR && \IMonR &&&& \SetR && \IMonR \\
+\\
+\PosR && \RGrpR &&&& \PosR && \RGrpR
+\arrow[""{name=0, anchor=center, inner sep=0}, "{D^!}"', curve={height=12pt}, from=1-1, to=3-1]
+\arrow[""{name=1, anchor=center, inner sep=0}, "{F^\flat}", curve={height=-12pt}, from=1-7, to=1-9]
+\arrow[""{name=2, anchor=center, inner sep=0}, "{U^\flat}", curve={height=-12pt}, from=1-9, to=1-7]
+\arrow[""{name=3, anchor=center, inner sep=0}, "{U^!}"', curve={height=12pt}, from=3-1, to=1-1]
+\arrow["{U^?}"', from=3-3, to=1-3]
+\arrow[""{name=4, anchor=center, inner sep=0}, "{F^\sharp}", curve={height=-12pt}, from=3-7, to=3-9]
+\arrow[""{name=5, anchor=center, inner sep=0}, "{U^\sharp}", curve={height=-12pt}, from=3-9, to=3-7]
+\arrow["\dashv"{anchor=center}, draw=none, from=0, to=3]
+\arrow["\dashv"{anchor=center, rotate=-90}, draw=none, from=1, to=2]
+\arrow["\dashv"{anchor=center, rotate=-90}, draw=none, from=4, to=5]
+\end{tikzcd}\]
+where vertical arrows are lax or strict 2-functors, horizontal ones are colax or strict, and \(F^\sharp\dashv U^\sharp\) induces our colax 2-monad \(\fM^\sharp\) on \(\PosR\).
+
+In the final section, we generalize basic properties of hyperstructures to lax 2-algebras over \(\fM^\sharp\), and use them to state our preliminary definition of hypogroups. We also briefly present a few of this definition's immediate consequences and construct a class of elementary examples derived from subsets of mosaics.
+
+
+
+\section{Foundations}
+
+Let us begin with some prerequisites on 2-posets. We adhere to the laxness directionality conventions of Kelly and Street, which are also prevalent on the \(n\)Lab\footnote{\url{https://ncatlab.org/nlab/}}. Explicitly:
+
+\begin{definition}[Lax/Colax 2-Functor]
+For 2-posets \(\cP\) and \(\cQ\), let a locally monotone assignment \(F:\cP\to\cQ\) be called \textit{a lax 2-functor} when it satisfies
+\begin{enumerate}
+\item the lax unitality law \(\id_{F(X)}\le F(\id_X)\) and
+\item the lax compositionality law \(F(g)\circ F(f)\le F(g\circ f)\)
+\end{enumerate}
+for all objects \(X,Y,Z\) and morphisms \(f:X\to Y\) and \(g:Y\to Z\) in \(\cP\).
+Let \textit{colax 2-functors} be defined by the converse inequalities.
+\end{definition}
+
+\begin{definition}[Lax/Colax 2-Naturality]
+For parallel assignments \(F,G:\cP\to\cQ\) between 2-posets \(\cP\) and \(\cQ\), let a transformation \(\phi:F\To G\) be called \textit{laxly 2-natural} when it satisfies \(G(f)\circ\phi_X\le\phi_Y\circ F(f)\) for all morphisms \(f:X\to Y\) in \(\cP\). Let \textit{colax 2-naturality} be defined by the converse inequality.
+\end{definition}
+
+We will employ the following terminology for 2-functors between 2-posets.
+
+\begin{definition}[Normal/Special 2-Functor]
+Let a strictly unital, lax or colax 2-functor between 2-posets be called \textit{normal}. In contrast, let a strictly compositional, lax or colax 2-functor between 2-posets be called \textit{special}.
+\end{definition}
+
+\begin{definition}[Very Faithful 2-Functor]
+Let a lax or colax 2-functor between 2-posets be called \textit{very faithful} when it reflects 2-morphisms, thus making it locally fully faithful by local thinness, and faithful by local antisymmetry of 2-posets.
+\end{definition}
+
+Also, let us recall the generalizations of totality and functionality from relational calculus to category theory.
+
+\begin{definition}[Total/Functional Morphism, Map]
+In a \(\dagger\)-2-poset, let a morphism \(R:X\to Y\) be called \textit{total} when it satisfies \(\id_X\le R^\dagger\circ R\), and let it be called \textit{functional} when it instead satisfies \(R\circ R^\dagger\le\id_Y\). A simultaneously total and functional morphism in a \(\dagger\)-2-poset shall be called \textit{a map}.
+\end{definition}
+
+We will frequently identify maps \(f:X\to Y\) between sets \(X\) and \(Y\) with their graphs \(\{(x,y)\in X\times Y\mid y=f(x)\}\), as if maps of sets were fundamentally defined as total, functional relations. We will also conflate singleton sets with their unique elements, especially by using standard application notation for relational/direct images as well as for values of maps, as usual.  
+
+
+
+\subsection{Discrete Posets}
+
+To obtain a genuine, non-mixed, colax 2-adjunction of free regroups, the forgetful 2-functor must remember the partial orders of regroups. We denote the partial orders of posets by \(\to\) instead of \(\le\) because we interpret them as relating elements on the left side to their ``reducts'' on the right. The relevant notion of order compatible relations between posets is that of order bimodules (also often called profunctors or distributors).
+
+\begin{definition}[Order Bimodule]
+For posets \(\cX=(X,\to_\cX)\) and \(\cY=(Y,\to_\cY)\), let a relation \(R:X\to Y\) between their underlying sets be called \textit{an order bimodule from \(\cX\) to \(\cY\)} when it satisfies \((\to_\cY)\circ R\circ(\to_\cX)\subseteq R\), which automatically implies \((\to_\cY)\circ R\circ(\to_\cX)=R\) by reflexivity of partial orders.
+\end{definition}
+
+Let \(\SetR\) denote the 2-poset of sets and relations, and let \(\PosR\) denote the 2-poset of posets and order bimodules. Note that the identity morphism on a poset in \(\PosR\) is given by its partial order. The obvious forgetful assignment \(U^!:\PosR\to\SetR\) discarding partial orders is clearly a very faithful, special lax 2-functor.
+
+\begin{definition}[Discrete Poset, Discrete Closure]
+For any set \(X\), let the poset \(D^!(X)=(X,=_X)\) be called \textit{the discrete poset on \(X\)}. For sets \(X\) and \(Y\), any relation \(R:X\to Y\) is automatically an order bimodule \(D^!(X)\to D^!(Y)\) which shall be called \textit{the discrete closure of \(R\)} and shall be denoted by \(D^!(R)=R\).
+\end{definition}
+
+The assignment \(D^!:\SetR\to\PosR\) is clearly a very faithful, strict 2-functor.
+
+\begin{definition}[Trivial Embedding]
+For any set \(X\), the equality relation \(=_X\) on \(X\) is a relation \(X\to U^!(D^!(X))\) which shall be called \textit{the trivial embedding of \(X\)} and shall be denoted by \(\eta^!_X=(=_X)\).
+\end{definition}
+
+\begin{definition}[Order Evaluator]
+For any poset \(\cX=(X,\to_\cX)\), the partial order \(\to_\cX\) is an order bimodule \(D^!(U^!(\cX))\to\cX\) which shall be called \textit{the order evaluator of \(\cX\)} and shall be denoted by \(\eps^!_\cX=(\to_\cX)\).
+\end{definition}
+
+This yields a lax 2-adjunction \(D^!\dashv U^!\). In particular, it is straightforward to check that the transformations \(\eta^!:\id_\SetR\To U^!\circ D^!\) and \(\eps^!:D^!\circ U^!\To\id_\PosR\) are strictly 2-natural and satisfy the lax right triangle law \(\id_{U^!}\subseteq U^!\eps^!\circ\eta^!U^!\) as well as the strict left triangle law \(\id_{D^!}=\eps^!D^!\circ D^!\eta^!\).
+
+
+
+\subsection{Free Involution Monoids}
+
+We establish an auxiliary 2-adjunction between \(\SetR\) and \(\IMonR\) as the foundation for a similar 2-adjunction between \(\PosR\) and \(\RGrpR\) to be discussed in the next subsection. Let us recall the definitions of involution monoids and their homomorphic relations.
+
+\begin{definition}[Involution Monoid, Homomorphic Relation]
+Let \textit{an involution monoid \((M,{}^*)\)} consist of a monoid \(M\) and an involutive antihomomorphism \({}^*:M\to M\). For involution monoids \(A\) and \(B\) with respective underlying sets \(X\) and \(Y\), let a relation \(R:X\to Y\) be called \textit{homomorphic from \(A\) to \(B\)} when it forms an involution submonoid of the product involution monoid \(A\times B\). 
+\end{definition}
+
+Let \(\IMonR\) denote the 2-poset of involution monoids and homomorphic relations. The obvious forgetful assignment \(U^\flat:\IMonR\to\SetR\) discarding algebraic structure is clearly a very faithful, strict 2-functor.
+
+\begin{definition}[Free Involution Monoid, Free Extension]
+For any set \(X\), let \textit{the free involution monoid \(F^\flat(X)\) generated by \(X\)} consist of the free monoid generated by the set \(\{+,-\}\times X\) of ``signed elements'' of \(X\), with involution given by sign-flipping reversal of words. For sets \(X\) and \(Y\), and for any relation \(R:X\to Y\), let \textit{the free extension \(F^\flat(R):F^\flat(X)\to F^\flat(Y)\) of \(R\)} be given by the involution submonoid of \(F^\flat(X)\times F^\flat(Y)\) generated by the relation that \(R\) induces on singleton words of positive sign.
+\end{definition}
+
+\begin{proposition}
+The assignment \(F^\flat:\SetR\to\IMonR\) is a strict 2-functor.
+\begin{proof}
+For any relation \(R\) between sets, its free extension \(F^\flat(R)\) only relates words of equal length and component-wise equal signs, and it does so component-wise via \(R\) while preserving those signs. This makes it easy to check that \(F^\flat\) strictly preserves identities and composition. Because homomorphic extensions are given by algebraic substructures generated from subsets in the usual way, \(F^\flat\) preserves inclusions.
+\end{proof}
+\end{proposition}
+
+\begin{definition}[Generator Embedding]
+For any set \(X\), the standard injection of generators, mapping elements of \(X\) to their corresponding positive singleton words in \(F^\flat(X)\) is a relation \(\eta^\flat_X:X\to U^\flat(F^\flat(X))\) which shall be called \textit{the generator embedding of \(X\)}.
+\end{definition}
+
+\begin{proposition}
+The transformation \(\eta^\flat:\id_\SetR\To U^\flat\circ F^\flat\) is strictly 2-natural.
+\begin{proof}
+Let \(X\) and \(Y\) be sets. For any relation \(R:X\to Y\), its free extension \(F^\flat(R):F^\flat(X)\to F^\flat(Y)\) relates words of equal length component-wise via \(R\) and formal involution. Thus, restricting \(U^\flat(F^\flat(R))\) to generators via \(\eta^\flat_X\) recovers \(\eta^\flat_Y\circ R\), which proves \(U^\flat(F^\flat(R))\circ\eta^\flat_X=\eta^\flat_Y\circ R\).
+\end{proof}
+\end{proposition}
+
+\begin{definition}[Term Evaluator]
+For any involution monoid \(A\), the standard evaluation homomorphism mapping the words in \(F^\flat(U^\flat(A))\) to their results of evaluation in \(A\) is a homomorphic relation \(\eps^\flat_A:F^\flat(U^\flat(A))\to A\) which shall be called \textit{the term evaluator of \(A\)}.
+\end{definition}
+
+\begin{proposition}
+The transformation \(\eps^\flat:F^\flat\circ U^\flat\To\id_\IMonR\) is colaxly 2-natural.
+\begin{proof}
+Let \(A\) and \(B\) be involution monoids with respective underlying sets \(X=U^\flat(A)\) and \(Y=U^\flat(B)\). For any homomorphic relation \(R:A\to B\), consider the preimage \((\eps^\flat_A\times\eps^\flat_B)^{-1}(R)\). Since it is a homomorphic relation which contains the generators \((\eta^\flat_X\times\eta^\flat_Y)(U^\flat(R))\) of \(F^\flat(U^\flat(R))\), we obtain \(F^\flat(U^\flat(R))\subseteq(\eps^\flat_A\times\eps^\flat_B)^{-1}(R)\). It is easy to check that this implies \(\eps^\flat_B\circ F^\flat(U^\flat(R))\subseteq R\circ\eps^\flat_A\).
+\end{proof}
+\end{proposition}
+
+\begin{proposition}
+We have a colax 2-adjunction \(F^\flat\dashv U^\flat\). In particular, \(\eta^\flat\) and \(\eps^\flat\) satisfy the strict triangle laws \(\id_{U^\flat}=U^\flat\eps^\flat\circ\eta^\flat U^\flat\) and \(\id_{F^\flat}=\eps^\flat F^\flat\circ F^\flat\eta^\flat\).
+\begin{proof}
+For any map viewed as a relation, its free extension is the graph of the induced homomorphism. Since relational composition of graphs of maps agrees with ordinary composition of maps, the strict triangle laws are inherited directly from the triangle identities of the ordinary free-forgetful adjunction between sets and involution monoids.
+\end{proof}
+\end{proposition}
+
+When equipped with transposition of relations, both \(\SetR\) and \(\IMonR\) clearly form \(\dagger\)-2-posets, and \(U^\flat\) and \(F^\flat\) are easily seen to be \(\dagger\)-2-functors between them. Thus, \((\eta^\flat)^\dagger\) and \((\eps^\flat)^\dagger\) almost form an analogous colax 2-adjunction \(U^\flat\dashv F^\flat\) in the opposite direction, except for the fact that \((\eps^\flat)^\dagger\) is only laxly 2-natural on general homomorphic relations. But at least we have:
+
+\begin{proposition}\label{free-imonoid-counit-mapstrict}
+The transformation \(\eps^\flat\) is strictly 2-natural on maps.
+\begin{proof}
+Strict \(\dagger\)-2-functors separately preserve both totality and functionality of morphisms, so they also preserve maps. Maps in \(\IMonR\) are easily seen to be ordinary homomorphisms of involution monoids.
+
+Let \(A\) and \(B\) be involution monoids, and let \(f:A\to B\) be a map in \(\IMonR\). General colax 2-naturality of \(\eps^\flat\) yields the inclusion \(\eps^\flat_B\circ F^\flat(U^\flat(f))\subseteq f\circ\eps^\flat_A\). The components of \(\eps^\flat\) are maps by definition, and since \(U^\flat\) and \(F^\flat\) are strict \(\dagger\)-2-functors, \(F^\flat(U^\flat(f))\) is yet another map. Maps are closed under composition, so colax 2-naturality of \(\eps^\flat\) at \(f\) is an inclusion between maps, which immediately strengthens to an equality by general \(\dagger\)-2-poset theory or standard relational calculus.
+\end{proof}
+\end{proposition}
+
+
+
+\subsection{Free Regroups}
+
+In order to construct the colax 2-adjunction inducing the colax 2-monad \(\fM^\sharp\) which first flattens and then ``reduces'' nested words, we generalize groups to partially ordered algebraic structures we call regroups.
+
+\begin{definition}[Reduction Relation, Regroup]
+For an involution monoid \(A=(X,1,\cdot,{}^*)\), let a homomorphic partial order \(\To\) on \(A\) be called \textit{a reduction relation on \(A\)} when it satisfies \(x^*\cdot x\To 1\) for all \(x\in X\). Let \textit{a regroup \((A,\To)\)} consist of an involution monoid \(A\) and a reduction relation \(\To\) on \(A\).
+\end{definition}
+
+We call homomorphic order bimodules between regroups ``reductive relations''.
+
+\begin{definition}[Reductive Relation]
+For regroups \(\cA=(A,\To_\cA)\) and \(\cB=(B,\To_\cB)\), let a homomorphic relation \(R:A\to B\) be called \textit{a reductive relation from \(\cA\) to \(\cB\)} when it satisfies \((\To_\cB)\circ R\circ(\To_\cA)\subseteq R\), which automatically implies \((\To_\cB)\circ R\circ(\To_\cA)=R\) by reflexivity of reduction relations.
+\end{definition}
+
+Let \(\RGrpR\) denote the 2-poset of regroups and reductive relations, and note that the identity morphism on a regroup in \(\RGrpR\) is its reduction relation. The obvious forgetful assignment \(U^?:\RGrpR\to\IMonR\) discarding partial orders is clearly a very faithful, special lax 2-functor, but at least superficially, it seems unlikely that \(U^?\) admits any kind of strict or lax left 2-adjoint.
+
+Fortunately, our approach relies on a genuine, colax 2-adjunction between \(\RGrpR\) and \(\PosR\) instead: The obvious forgetful assignment \(U^\sharp:\RGrpR\to\PosR\) discarding algebraic structure is clearly a very faithful, strict 2-functor, and we construct its colax left 2-adjoint from \(F^\flat\) as follows.
+
+\begin{lemma}\label{free-regroup-reduction}
+For any poset \((X,\to)\), there exists a finest reduction relation \(\To\) extending \(\to\) to the free involution monoid \(F^\flat(X)\) along the generator embedding \(\eta^\flat_X\) of \(X\).
+\begin{proof}
+Let \((X,\to)\) be a poset. Since homomorphic preorders on an involution monoid are closed under arbitrary intersections, let \(\To\) be the finest homomorphic preorder on \(F^\flat(X)\) extending both \(\{(w^*\cdot w,1)\mid w\in F^\flat(X)\}\) and \(F^\flat(\to)\).
+
+To show that \(\To\) is already antisymmetric, observe that the homomorphic extension \(F^\flat(\to)\) is in fact a partial order on \(F^\flat(X)\), and it only relates words of the same length. Now, extend \(F^\flat(\to)\) to another relation \(\To'\) on \(F^\flat(X)\) by additionally declaring \(u\To'v\) whenever \(|u|>|v|\) and \(|u|>1\). It is straightforward to check that \(\To'\) is a homomorphic partial order extending both \(\{(w^*\cdot w,1)\mid w\in F^\flat(X)\}\) and \(F^\flat(\to)\). By definition of \(\To\), we have \((\To)\subseteq(\To')\), and thus \(\To\) must also be antisymmetric, and therefore, a reduction relation.
+
+Moreover, this reduction relation \(\To\) does not relate any pairs of singleton words not already related by \(\to\) via \(\eta^\flat_X\) and involution-compatibility, since the superrelation \(\To'\) of \(\To\) is by definition equivalent to \(F^\flat(\to)\) whenever the left-hand word is a singleton.
+\end{proof}
+\end{lemma}
+
+\begin{definition}[Free Regroup]
+For any poset \(\cX=(X,\to)\), canonically extend its partial order \(\to\) to a reduction relation \(\To\) on the free involution monoid \(F^\flat(X)\) via the preceding lemma \ref{free-regroup-reduction} to obtain a regroup \(F^\sharp(\cX)=(F^\flat(X),\To)\) which shall be called \textit{the free regroup generated by \(\cX\)}.
+\end{definition}
+
+\begin{definition}[Free Extension]
+Let \(\cX\) and \(\cY\) be posets with respective free regroups \(\cA=F^\sharp(\cX)\) and \(\cB=F^\sharp(\cY)\). For any order bimodule \(\cR:\cX\to\cY\), the composite \(F^\sharp(\cR)=(\To_\cB)\circ F^\flat(\cR)\circ(\To_\cA)\) is a reductive relation \(\cA\to\cB\) which shall be called \textit{the free extension of \(\cR\)}.
+\end{definition}
+
+\begin{proposition}
+The assignment \(F^\sharp:\PosR\to\RGrpR\) is a normal colax 2-functor.
+\begin{proof}
+Let \(\cX\) be a poset with free regroup \(\cA=F^\sharp(\cX)\). By reflexivity of \(F^\flat(\to_\cX)\) we have \(\id_\cA=(\To_\cA)^2\subseteq(\To_\cA)\circ F^\flat(\to_\cX)\circ(\To_\cA)=F^\sharp(\id_\cX)\). Since \(F^\flat(\to_\cX)\subseteq(\To_\cA)\), we also have \(F^\sharp(\id_\cX)=(\To_\cA)\circ F^\flat(\to_\cX)\circ(\To_\cA)\subseteq(\To_\cA)^3=\id_\cA\). This means \(\id_{F^\sharp(\cX)}=F^\sharp(\id_\cX)\).
+
+Now, let \(\cX\), \(\cY\) and \(\cZ\) be posets with respective free regroups \(\cA=F^\sharp(\cX)\), \(\cB=F^\sharp(\cY)\) and \(\cC=F^\sharp(\cZ)\). For order bimodules \(\cR:\cX\to\cY\) and \(\cS:\cY\to\cZ\), strict compositionality of \(F^\flat\) as well as reflexivity and transitivity of \((\To_\cB)\) yield
+\begin{align*}
+F^\sharp(\cS\circ\cR)&=(\To_\cC)\circ F^\flat(\cS\circ\cR)\circ(\To_\cA)\\
+&=(\To_\cC)\circ F^\flat(\cS)\circ F^\flat(\cR)\circ(\To_\cA)\\
+&\subseteq(\To_\cC)\circ F^\flat(\cS)\circ(\To_\cB)^2\circ F^\flat(\cR)\circ(\To_\cA)\\
+&=F^\sharp(\cS)\circ F^\sharp(\cR)\text{.}
+\end{align*}
+
+Local monotonicity of \(F^\flat\) and monotonicity of relational composition together imply local monotonicity of \(F^\sharp\).
+\end{proof}
+\end{proposition}
+
+Now, we construct a unit and a counit for \(F^\sharp\dashv U^\sharp\) from those of \(F^\flat\dashv U^\flat\).
+
+\begin{definition}[Generator Embedding]
+For any poset \(\cX\) with underlying set \(X=U^!(\cX)\) and free regroup \(\cA=F^\sharp(\cX)\), the composite \(\eta^\sharp_\cX=(\To_\cA)\circ\eta^\flat_X\circ(\to_\cX)\) is an order bimodule \(\cX\to U^\sharp(F^\sharp(\cX))\) which shall be called \textit{the generator embedding of \(\cX\)}.
+\end{definition}
+
+\begin{lemma}\label{free-regroup-unit-simplification}
+In fact, for any poset \(\cX\) with underlying set \(X=U^!(\cX)\) and free regroup \(\cA=F^\sharp(\cX)\), we have \(\eta^\sharp_\cX=(\To_\cA)\circ\eta^\flat_X=\eta^\flat_X\circ(\to_\cX)\).
+\begin{proof}
+Let \(\cX\) be a poset with underlying set \(X=U^!(\cX)\) and free regroup \(\cA=F^\sharp(\cX)\). Using the definition of reduction relations of free regroups, it is easy to see that \(x\to_\cX y\) is equivalent to \(\eta^\flat_X(x)\To_\cA\eta^\flat_X(y)\), and that \(\eta^\flat_X(x)\To_\cA w\) implies \(w\in\eta^\flat_X(X)\) for all \(x,y\in X\) and all \(w\in F^\flat(X)\). This clearly implies \((\To_\cA)\circ\eta^\flat_X=\eta^\flat_X\circ(\to_\cX)\), and it follows that \(\eta^\sharp_\cX=(\To_\cA)\circ\eta^\flat_X\circ(\to_\cX)=\eta^\flat_X\circ(\to_\cX)\).
+\end{proof}
+\end{lemma}
+
+\begin{proposition}
+The transformation \(\eta^\sharp:\id_\PosR\To U^\sharp\circ F^\sharp\) is strictly 2-natural.
+\begin{proof}
+Let \(\cX\) and \(\cY\) be posets with respective underlying sets \(X=U^!(\cX)\) and \(Y=U^!(\cY)\), and respective free regroups \(\cA=F^\sharp(\cX)\) and \(\cB=F^\sharp(\cY)\). For any order bimodule \(\cR:\cX\to\cY\), we have
+\begin{align*}
+U^\sharp(F^\sharp(\cR))\circ\eta^\sharp_\cX&=(\To_\cB)\circ F^\flat(\cR)\circ(\To_\cA)\circ\eta^\flat_X\circ(\to_\cX)\\
+&=(\To_\cB)\circ F^\flat(\cR)\circ\eta^\flat_X\circ(\to_\cX)\\
+&=(\To_\cB)\circ\eta^\flat_Y\circ\cR\circ(\to_\cX)\\
+&=(\To_\cB)\circ\eta^\flat_Y\circ(\to_\cY)\circ\cR\\
+&=\eta^\sharp_\cY\circ\cR,
+\end{align*}
+by the preceding lemma \ref{free-regroup-unit-simplification} and by strict 2-naturality of \(\eta^\flat\).
+\end{proof}
+\end{proposition}
+
+\begin{definition}[Term Evaluator]
+For any regroup \(\cA\) with underlying involution monoid \(A=U^?(\cA)\) and term regroup \(\cA'=F^\sharp(U^\sharp(\cA))\), the composite \(\eps^\sharp_\cA=(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})\) is a reductive relation \(F^\sharp(U^\sharp(\cA))\to\cA\) which shall be called \textit{the term evaluator of \(\cA\)}.
+\end{definition}
+
+\begin{lemma}\label{free-regroup-counit-simplification}
+In fact, for any regroup \(\cA\) with underlying involution monoid \(A=U^?(\cA)\) and term regroup \(\cA'=F^\sharp(U^\sharp(\cA))\), we have \(\eps^\flat_A\circ(\To_{\cA'})\subseteq(\To_\cA)\circ\eps^\flat_A=\eps^\sharp_\cA\).
+\begin{proof}
+Let \(\cA\) be a regroup with underlying involution monoid \(A=U^?(\cA)\) and term regroup \(\cA'=F^\sharp(U^\sharp(\cA))\). First, let \(X=U^\flat(A)\) denote the underlying set of \(A\), and consider the set \(G=\{(\eta^\flat_X(x),\eta^\flat_X(y))\mid x\To_\cA y\}\) of generators of \(F^\flat(\To_\cA)\). By the right triangle law of \(F^\flat\dashv U^\flat\), we have \((\eps^\flat_A\times\eps^\flat_A)(G)=(\To_\cA)\). Since \(\eps^\flat_A\times\eps^\flat_A\) is a homomorphism and \(G\) generates \(F^\flat(\To_\cA)\), we obtain \((\eps^\flat_A\times\eps^\flat_A)(F^\flat(\To_\cA))=(\To_\cA)\).
+
+The preimage \((\eps^\flat_A\times\eps^\flat_A)^{-1}(\To_\cA)\) is easily seen to be a homomorphic preorder on \(F^\flat(U^\flat(A))\). It extends \(\{(w^*\cdot w,1)\mid w\in F^\flat(U^\flat(A))\}\) because \(\To_\cA\) is a reduction relation, and it extends \(F^\flat(\To_\cA)\) by the above. Minimality of \(\To_{\cA'}\) yields \((\To_{\cA'})\subseteq(\eps^\flat_A\times\eps^\flat_A)^{-1}(\To_\cA)\), and it is easy to check that this implies \(\eps^\flat_A\circ(\To_{\cA'})\subseteq(\To_\cA)\circ\eps^\flat_A\). It follows that \(\eps^\sharp_\cA=(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})=(\To_\cA)\circ\eps^\flat_A\), by reflexivity and transitivity of reduction relations.
+\end{proof}
+\end{lemma}
+
+\begin{proposition}
+The transformation \(\eps^\sharp:F^\sharp\circ U^\sharp\To\id_\RGrpR\) is colaxly 2-natural.
+\begin{proof}
+Let \(\cA\) and \(\cB\) be regroups with respective underlying involution monoids \(A=U^?(\cA)\) and \(B=U^?(\cB)\), and respective term regroups \(\cA'=F^\sharp(U^\sharp(\cA))\) and \(\cB'=F^\sharp(U^\sharp(\cB))\). For any reductive relation \(\cR:\cA\to\cB\), we have
+\begin{align*}
+\eps^\sharp_\cB\circ F^\sharp(U^\sharp(\cR))&=(\To_\cB)\circ\eps^\flat_B\circ(\To_{\cB'})\circ F^\flat(\cR)\circ(\To_{\cA'})\\
+&=(\To_\cB)\circ\eps^\flat_B\circ F^\flat(\cR)\circ(\To_{\cA'})\\
+&\subseteq(\To_\cB)\circ\cR\circ\eps^\flat_A\circ(\To_{\cA'})\\
+&=\cR\circ(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})\\
+&=\cR\circ\eps^\sharp_\cA,
+\end{align*}
+by the preceding lemma \ref{free-regroup-counit-simplification} and by colax 2-naturality of \(\eps^\flat\).
+\end{proof}
+\end{proposition}
+
+\begin{lemma}\label{free-regroup-counit-identity}
+For a regroup \(\cA\) with underlying involution monoid \(A=U^?(\cA)\), we have \((\To_\cA)\circ\eps^\flat_A\circ F^\flat(\To_\cA)=(\To_\cA)\circ\eps^\flat_A=\eps^\sharp_\cA\).
+\begin{proof}
+Let \(\cA\) be a regroup, and let \(A=U^?(\cA)\). Since \(\To_\cA\) is a homomorphic relation on \(A\), colax 2-naturality of \(\eps^\flat\) implies \(\eps^\flat_A\circ F^\flat(\To_\cA)\subseteq(\To_\cA)\circ\eps^\flat_A\). Postcomposition with \(\To_\cA\) yields \((\To_\cA)\circ\eps^\flat_A\circ F^\flat(\To_\cA)\subseteq(\To_\cA)^2\circ\eps^\flat_A=(\To_\cA)\circ\eps^\flat_A\).
+
+Strict unitality of \(F^\flat\) implies \((\To_\cA)\circ\eps^\flat_A=(\To_\cA)\circ\eps^\flat_A\circ F^\flat(=_A)\), and from reflexivity of \(\To_\cA\) and local monotonicity of \(F^\flat\) we obtain \(F^\flat(=_A)\subseteq F^\flat(\To_\cA)\). Thus, we have \((\To_\cA)\circ\eps^\flat_A\subseteq(\To_\cA)\circ\eps^\flat_A\circ F^\flat(\To_\cA)\) by monotonicity of \(\circ\).
+
+The final identity \((\To_\cA)\circ\eps^\flat_A=\eps^\sharp_\cA\) already holds as part of lemma \ref{free-regroup-counit-simplification}.
+\end{proof}
+\end{lemma}
+
+\begin{proposition}
+We have a colax 2-adjunction \(F^\sharp\dashv U^\sharp\). In particular, \(\eta^\sharp\) and \(\eps^\sharp\) satisfy the strict triangle laws \(\id_{U^\sharp}=U^\sharp\eps^\sharp\circ\eta^\sharp U^\sharp\) and \(\id_{F^\sharp}=\eps^\sharp F^\sharp\circ F^\sharp\eta^\sharp\).
+\begin{proof}
+First, let \(\cA\) be a regroup with underlying involution monoid \(A=U^?(\cA)\), and let \(X=U^\flat(A)\) denote the underlying set of \(A\). The strict right triangle law of \(F^\flat\dashv U^\flat\) yields \(\eps^\flat_A\circ\eta^\flat_X=(=_X)\), and with the lemmas \ref{free-regroup-unit-simplification} and \ref{free-regroup-counit-simplification} we obtain
+\[\id_{U^\sharp(\cA)}=(\To_\cA)=(\To_\cA)\circ\eps^\flat_A\circ\eta^\flat_X\circ(\To_\cA)=U^\sharp(\eps^\sharp_\cA)\circ\eta^\sharp_{U^\sharp(\cA)}\text{.}\]
+
+To prove the left triangle law, let \(\cX\) be a poset with underlying set \(X=U^!(\cX)\) and free regroup \(\cA=F^\sharp(\cX)\), and let \(A=U^?(\cA)=F^\flat(X)\) and \(\cA'=F^\sharp(U^\sharp(\cA))\) respectively denote the underlying involution monoid and the term regroup of \(\cA\). By the strict left triangle law of \(F^\flat\dashv U^\flat\), we have \(\eps^\flat_A\circ F^\flat(\eta^\flat_X)=(=_A)\). Again, we use the simplifications of \(\eta^\sharp\) and \(\eps^\sharp\) established by lemmas \ref{free-regroup-unit-simplification} and \ref{free-regroup-counit-simplification}. By colax 2-naturality of \(\eps^\flat\), strict compositionality of \(F^\flat\), and the preceding lemma \ref{free-regroup-counit-identity}, we obtain
+\begin{align*}
+\eps^\sharp_{F^\sharp(\cX)}\circ F^\sharp(\eta^\sharp_\cX)&=(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})\circ F^\flat((\To_\cA)\circ\eta^\flat_X)\circ(\To_\cA)\\
+&=(\To_\cA)\circ\eps^\flat_A\circ F^\flat((\To_\cA)\circ\eta^\flat_X)\circ(\To_\cA)\\
+&=(\To_\cA)\circ\eps^\flat_A\circ F^\flat(\To_\cA)\circ F^\flat(\eta^\flat_X)\circ(\To_\cA)\\
+&=(\To_\cA)\circ\eps^\flat_A\circ F^\flat(\eta^\flat_X)\circ(\To_\cA)\\
+&=(\To_\cA)=\id_{F^\sharp(\cX)}.
+\end{align*}
+\end{proof}
+\end{proposition}
+
+To prove one last lemma about \(\eps^\sharp\), fix a regroup \(\cA\) and let \(A=U^?(\cA)\) and \(\cA'=F^\sharp(U^\sharp(\cA))\) denote the underlying involution monoid and the term regroup of \(\cA\), respectively. Furthermore, let \(A'=F^\flat(U^\flat(A))\) denote the term involution monoid of \(A\), and let \(\cA''=F^\sharp(U^\sharp(\cA'))\) denote the term regroup of \(\cA'\). 
+
+\begin{lemma}\label{free-regroup-counit-composition}
+We have \((\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\circ(\To_{\cA''})=(\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}=\eps^\sharp_\cA\circ\eps^\sharp_{\cA'}\).
+\begin{proof}
+To simplify \(\eps^\sharp_\cA\circ\eps^\sharp_{\cA'}\), a few applications of lemma \ref{free-regroup-counit-simplification} yield the identity \(\eps^\sharp_\cA\circ\eps^\sharp_{\cA'}=(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})\circ\eps^\flat_{A'}=(\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\).
+The same lemma implies
+\[(\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\circ(\To_{\cA''})\subseteq(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})\circ\eps^\flat_{A'}=(\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\text{,}\]
+and the converse inclusion \((\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\subseteq(\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\circ(\To_{\cA''})\) holds by reflexivity of \(\To_{\cA''}\).
+\end{proof}
+\end{lemma}
+
+
+
+\subsection{The Induced 2-Monad}
+
+The colax 2-adjunction \(F^\sharp\dashv U^\sharp\) between \(\PosR\) and \(\RGrpR\) induces a colax 2-monad \(\fM^\sharp=(M^\sharp,\eta^\sharp,\mu^\sharp)\) on \(\PosR\) by defining \(M^\sharp=U^\sharp\circ F^\sharp\) and \(\mu^\sharp=U^\sharp\eps^\sharp F^\sharp\), as usual.
+
+\begin{proposition}
+In particular, \(M^\sharp:\PosR\to\PosR\) is a normal colax 2-functor, the transformation \(\mu^\sharp:M^\sharp\circ M^\sharp\To M^\sharp\) is colaxly 2-natural, and \(\fM^\sharp\) satisfies
+\begin{enumerate}
+\item the strict unitality law \(\mu^\sharp\circ M^\sharp\eta^\sharp=\id_{M^\sharp}=\mu^\sharp\circ\eta^\sharp M^\sharp\), and
+\item the strict associativity law \(\mu^\sharp\circ M^\sharp\mu^\sharp=\mu^\sharp\circ\mu^\sharp M^\sharp\). 
+\end{enumerate}
+\begin{proof}
+Since \(F^\sharp\) is a normal colax 2-functor and \(U^\sharp\) is a strict 2-functor, their composite \(M^\sharp\) is of course another normal colax 2-functor, and colax 2-naturality of \(\mu^\sharp\) follows straightforwardly from colax 2-naturality of \(\eps^\sharp\). Strict unitality of \(\fM^\sharp\) follows from the strict triangle laws of \(F^\sharp\dashv U^\sharp\), but colax 2-naturality of \(\eps^\sharp\) alone only yields colax associativity of \(\fM^\sharp\).
+
+To prove strict associativity of \(\fM^\sharp\), let \(\cX\) be a poset with free regroup \(\cA=F^\sharp(\cX)\), and let \(A=U^?(\cA)\) and \(\cA'=F^\sharp(U^\sharp(\cA))\) denote the underlying involution monoid and the term regroup of \(\cA\), respectively. Furthermore, let \(A'=F^\flat(U^\flat(A))\) denote the term involution monoid of \(A\), and let \(\cA''=F^\sharp(U^\sharp(\cA'))\) denote the term regroup of \(\cA'\). Using lemmas \ref{free-regroup-counit-simplification}, \ref{free-regroup-counit-identity} and \ref{free-regroup-counit-composition} along with strict compositionality of \(F^\flat\) and strict 2-naturality of \(\eps^\flat\) on maps, we obtain
+\begin{align*}
+\mu^\sharp_\cX\circ M^\sharp(\mu^\sharp_\cX)&=(\To_\cA)\circ\eps^\flat_A\circ(\To_{\cA'})\circ F^\flat((\To_\cA)\circ\eps^\flat_A)\circ(\To_{\cA''})\\
+&=(\To_\cA)\circ\eps^\flat_A\circ F^\flat((\To_\cA)\circ\eps^\flat_A)\circ(\To_{\cA''})\\
+&=(\To_\cA)\circ\eps^\flat_A\circ F^\flat(\To_\cA)\circ F^\flat(\eps^\flat_A)\circ(\To_{\cA''})\\
+&=(\To_\cA)\circ\eps^\flat_A\circ F^\flat(\eps^\flat_A)\circ(\To_{\cA''})\\
+&=(\To_\cA)\circ\eps^\flat_A\circ\eps^\flat_{A'}\circ(\To_{\cA''})\\
+&=\eps^\sharp_\cA\circ\eps^\sharp_{\cA'}=\mu^\sharp_\cX\circ\mu^\sharp_{M^\sharp(\cX)}\text{.}
+\end{align*}
+\end{proof}
+\end{proposition}
+
+\begin{definition}[Lax 2-algebra over \(\fM^\sharp\)]
+Let \textit{a lax 2-algebra \(\cC=(\cX,\gamma)\) over \(\fM^\sharp\)} consist of a poset \(\cX\), and an order bimodule \(\gamma:M^\sharp(\cX)\to\cX\) satisfying
+\begin{enumerate}
+\item the lax unitality law \(\id_\cX\subseteq\gamma\circ\eta^\sharp_\cX\) over \(\fM^\sharp\), and
+\item the lax associativity law \(\gamma\circ M^\sharp(\gamma)\subseteq\gamma\circ\mu^\sharp_\cX\) over \(\fM^\sharp\).
+\end{enumerate}
+\end{definition}
+
+\begin{corollary}\label{lax-algebra-simplification}
+Let \(\cC=(\cX,\gamma)\) be a lax 2-algebra over \(\fM^\sharp\). Using the order bimodule property of \(\gamma\), the simplified forms of \(\eta^\sharp\) and \(\eps^\sharp\) established by lemmas \ref{free-regroup-unit-simplification} and \ref{free-regroup-counit-simplification} respectively imply that \(\gamma\circ\eta^\sharp_\cX=\gamma\circ\eta^\flat_X\) and \(\gamma\circ\mu^\sharp_\cX=\gamma\circ\eps^\flat_A\) in \(\SetR\) via \(U^!\) and \(U^\flat\), where \(X=U^!(\cX)\) denotes the underlying set of \(\cX\) and \(A=F^\flat(X)\) its free involution monoid.
+\end{corollary}
+
+
+
+\section{Hypogroups}
+
+Fix a lax 2-algebra \(\cC=(\cX,\gamma)\) over \(\fM^\sharp\) with underlying set \(X=U^!(\cX)\) and term poset \(\cX'=M^\sharp(\cX)\).
+
+\begin{definition}[Identity Elements, Pointedness]
+Let the results \(\gamma(1)\subseteq X\) of evaluating the empty word \(1\in\cX'\) via \(\gamma\) be called \textit{the identity elements of \(\cC\)}. Let \(\cC\) be called \textit{pointed} when it has at least one identity element.
+\end{definition}
+
+\begin{definition}[Inverse Elements, Invertibility]
+For any element \(x\in X\), let the results \(\gamma(\eta^\sharp_\cX(x)^*)\subseteq X\) of evaluating the words \(\eta^\sharp_\cX(x)^*\subseteq\cX'\) via \(\gamma\) be called \textit{the inverse elements of \(x\) in \(\cC\)}. Let an element \(x\in X\) be called \textit{invertible in \(\cC\)} when it has at least one inverse element in \(\cC\), and let \(\cC\) itself be called \textit{invertible} when all of its elements are invertible in \(\cC\).
+\end{definition}
+
+The relational transpose of an order bimodule is not guaranteed to be an order bimodule, but since \(U^!:\PosR\to\SetR\) is a very faithful, special lax 2-functor, we can state inclusions and equalities involving transposes of order bimodules by simply applying \(U^!\) prior to any daggers in such an expression; and because \(U^!\) is the identity on morphisms, we will suppress it. Now, using the dagger of \(\SetR\) on order bimodules in \(\PosR\) via \(U^!\), reversibility of hyperstructures generalizes to lax 2-algebras over \(\fM^\sharp\) in terms of ``translations''.
+
+\begin{definition}[Translation, Reversibility]
+For any words \(u,v\in\cX'\), it is easy to check that \(a\ \tau_{u,v}\ b\iff u\cdot a\cdot v\to_{\cX'}b\) defines an order bimodule \(\tau_{u,v}:\cX'\to\cX'\). Let the order bimodule \(\gamma\circ\tau_{u,v}\circ\eta^\sharp_\cX\) be called \textit{translation by \((u,v)\) on \(\cC\)}, and let it be denoted by \(\gamma_{u,v}:\cX\to\cX\). Let \(\cC\) be called \textit{reversible} when its translations satisfy \(\gamma_{u,v}^\dagger\circ\gamma_{1,1}=\gamma_{1,1}^\dagger\circ\gamma_{u^*,v^*}\) with respect to \(U^!\) for all \(u,v\in\cX'\).
+\end{definition}
+
+From now on, let \(\cC\) be strictly unital, and let its carrier poset \(\cX\) be discrete.
+
+\begin{lemma}
+Reversibility of \(\cC\) is equivalent to \(\gamma_{u,v}^\dagger=\gamma_{u^*,v^*}\) with respect to \(U^!\) for all words \(u,v\in\cX'\).
+\begin{proof}
+Strict unitality yields \(\gamma_{1,1}=\gamma\circ\tau_{1,1}\circ\eta^\sharp_\cX=\gamma\circ(\to_{\cX'})\circ\eta^\sharp_\cX=\gamma\circ\eta^\sharp_\cX=\id_\cX\), and discreteness of \(\cX\) implies \(\id_\cX=(=_X)=\id_\cX^\dagger\), so we have \(\gamma_{1,1}=(=_X)=\gamma_{1,1}^\dagger\). Thus, general reversibility \(\gamma_{u,v}^\dagger\circ\gamma_{1,1}=\gamma_{1,1}^\dagger\circ\gamma_{u^*,v^*}\) simplifies to \(\gamma_{u,v}^\dagger=\gamma_{u^*,v^*}\) with respect to \(U^!\) for all \(u,v\in\cX'\).
+\end{proof}
+\end{lemma}
+
+\begin{corollary}
+More concretely, this condition means \(y\in\gamma(u^*\cdot\eta^\flat_X(x)\cdot v^*)\iff x\in\gamma(u\cdot\eta^\flat_X(y)\cdot v)\) for all elements \(x,y\in X\) and all words \(u,v\in\cX'\) because \(\eta^\sharp_\cX\) simplifies to \(\eta^\flat_X\) by lemma \ref{free-regroup-unit-simplification} and by discreteness of \(\cX\).
+\end{corollary}
+
+
+
+\subsection{Definition}
+
+Imposing strict unitality as well as discreteness of the carrier poset removes a lot of order structure from these 2-algebras, and will hopefully ensure that hypogroups form a well-behaved category of almost algebraic objects with colax maps as morphisms in much the same way that mosaics do.
+
+\begin{definition}[Hypogroup]
+Let a strictly unital, lax 2-algebra over \(\fM^\sharp\) on a discrete poset be called \textit{a hypogroup} when it is pointed and reversible. We will denote hypogroups by \(A=(X,\alpha)\) and so forth, where \(X\) is the set which generates the discrete carrier poset of the actual 2-algebra \((D^!(X),\alpha)\).
+\end{definition}
+
+We exclude invertibility from the axioms of hypogroups, so that natural examples such as the additive structures of odd-order complex roots of unity with zero also constitute (commutative) hypogroups. Nevertheless, the internal behavior of hypogroups still turns out to be rather manageable; for instance:
+
+\begin{proposition}
+Every hypogroup has exactly one identity element.
+\begin{proof}
+Let \(A=(X,\alpha)\) be a hypogroup with discrete carrier poset \(\cX=D^!(X)\) and term poset \(\cX'=M^\sharp(\cX)\). By pointedness, \(A\) has at least one identity element. To show that it is unique, let \(i,j\in\alpha(1)\) be identity elements of \(A\). For the sake of readability, let us suppress \(\eta^\flat_X\) by conflating \(x\in X\) with \(\eta^\flat_X(x)\in\cX'\). We have \(i\cdot i^*\to_{\cX'}1\), and since \(\alpha:\cX'\to\cX\) is an order bimodule, we obtain
+\[j\in\alpha(1)\subseteq\alpha(i\cdot i^*)=\alpha(1^*\cdot i\cdot i^*)\text{.}\]
+Reversibility yields \(i\in\alpha(1\cdot j\cdot i)=\alpha(j\cdot i)\), and since \(i\in\alpha(1)\), lax associativity and strict unitality together imply \(i=j\) because \(i\in\alpha(j\cdot i)\subseteq\alpha(j\cdot 1)=\{j\}\).
+\end{proof}
+\end{proposition}
+
+\begin{definition}[Identity Element]
+For any hypogroup \(A=(X,\alpha)\), let its unique identity element be denoted by \(1_A\in X\) or simply by \(1\).
+\end{definition}
+
+\begin{proposition}
+Every element of a hypogroup has at most one inverse element, and if \(y\) is the inverse element of \(x\), then \(x\) is the inverse element of \(y\).
+\begin{proof}
+Let \(A=(X,\alpha)\) be a hypogroup with discrete carrier poset \(\cX=D^!(X)\) and term poset \(\cX'=M^\sharp(\cX)\). For the sake of readability, let us suppress \(\eta^\flat_X\) by conflating \(x\in X\) with \(\eta^\flat_X(x)\in\cX'\). Suppose that \(y\in\alpha(x^*)\) is an inverse element of \(x\in X\). We have \(y\cdot y^*\to_{\cX'}1\), and since \(\alpha:\cX'\to\cX\) is an order bimodule, we obtain \(1_A\in\alpha(1)\subseteq\alpha(y\cdot y^*)\). Now, because \(y\in\alpha(x^*)\), lax associativity implies
+\[1_A\in\alpha(y\cdot y^*)\subseteq\alpha(y\cdot x^{**})=\alpha(y\cdot x\cdot 1)\text{,}\]
+and reversibility yields \(x\in\alpha(y^*\cdot 1_A\cdot 1^*)=\alpha(y^*\cdot 1_A)\). Using \(1_A\in\alpha(1)\), lax associativity implies \(x\in\alpha(y^*\cdot 1_A)\subseteq\alpha(y^*\cdot 1)=\alpha(y^*)\), which makes \(x\) an inverse element of \(y\). Using \(x\in\alpha(y^*)\), lax associativity and strict unitality together imply \(\alpha(x^*)=\{y\}\) because \(y\in\alpha(x^*)\subseteq\alpha(y^{**})=\alpha(y)=\{y\}\).
+\end{proof}
+\end{proposition}
+
+\begin{definition}[Inverse Element]
+For any invertible element \(x\in X\) of a hypogroup \(A=(X,\alpha)\), let its unique inverse element be denoted by \(x^{-A}\) or simply by \(x^{-1}\).
+\end{definition}
+
+
+
+\subsection{Examples}
+
+To demonstrate the abundance of hypogroups and to support our claim of simultaneous partiality and multivaluedness, we prove two more propositions.
+
+\begin{proposition}
+For every hypogroup \(A=(X,\alpha)\), any subset \(Y\subseteq X\) with \(1_A\in Y\) induces a hypogroup \(B=(Y,\beta)\) by defining \(\beta(w)=\alpha(F^\flat(\iota)(w))\cap Y\) for all words \(w\in M^\sharp(D^!(Y))\), where \(\iota:Y\to X\) denotes the inclusion of \(Y\) into \(X\).
+\begin{proof}
+Let \(A=(X,\alpha)\) be a hypogroup with carrier poset \(\cX=D^!(X)\) and term poset \(\cX'=M^\sharp(\cX)\), and let \(Y\subseteq X\) be a subset with \(1_A\in Y\). Again, let \(\iota:Y\to X\) denote the inclusion of \(Y\) into \(X\), and define \(\beta(w)=\alpha(F^\flat(\iota)(w))\cap Y\) for all words \(w\in M^\sharp(D^!(Y))\). Now, let \(\cY=D^!(Y)\) denote the discrete poset on \(Y\) and let \(\cY'=M^\sharp(\cY)\) denote its term poset. For the sake of readability, we suppress \(\eta^\flat_Y\) by conflating \(y\in Y\) with \(\eta^\flat_Y(y)\in\cY'\). Clearly, \(B=(Y,\beta)\) inherits pointedness and strict unitality over \(\fM^\sharp\) from \(A\).
+
+Discreteness of \(\cY\) makes the order bimodule property of \(\beta:\cY'\to\cY\) equivalent to \(\beta\circ(\to_{\cY'})\subseteq\beta\); and concretely, this condition means that \(u\to_{\cY'}v\) implies \(\beta(v)\subseteq\beta(u)\) for all words \(u,v\in\cY'\). So, let \(u,v\in\cY'\) be words with \(u\to_{\cY'}v\). Again by discreteness, \(u\to_{\cY'}v\) is equivalent to \(v\) arising from \(u\) by any number of successive deletions of pairs of adjacent involutes of each other. Interpreting \(u\) and \(v\) as words in \(\cX'\) via \(F^\flat(\iota)\), it must also be the case that \(u\to_{\cX'}v\) in \(\cX'\). Since \(\alpha:\cX'\to\cX\) is an order bimodule to a discrete poset, this implies \(\alpha(v)\subseteq\alpha(u)\). Thus, we have \(\beta(v)\subseteq\beta(u)\), making \(\beta:\cY'\to\cY\) an order bimodule as well.
+
+Let \(w^+=w\) and \(w^-=w^*\) for all words. Since \(\beta\circ\mu^\sharp_\cY=\beta\circ\eps^\flat_{F^\flat(Y)}\) by corollary \ref{lax-algebra-simplification}, lax associativity of \(B\) over \(\fM^\sharp\) means \(\beta(y_1^{s_1}\cdot{\dots}\cdot y_n^{s_n})\subseteq\beta(w_1^{s_1}\cdot{\dots}\cdot w_n^{s_n})\) for all \(s_i\in\{+,-\}\) and all \(y_i\in Y\) and \(w_i\in\cY'\) with \(y_i\in\beta(w_i)\). In this form, lax associativity of \(A\) over \(\fM^\sharp\) clearly implies that of \(B\). Restricting the reversibility property of \(A\) to elements \(x,y\in Y\) and words \(u,v\in\cY'\) yields reversibility of \(B\).
+\end{proof}
+\end{proposition}
+
+\begin{proposition}
+Every mosaic \(M=(X,1_M,\cdot_M,{}^{-M})\) induces an invertible hypogroup \(A=(X,\alpha)\) with \(1_A=1_M\) and \(x^{-A}=x^{-M}\) by defining
+\[\alpha(\eta^\flat_X(x_1)^{s_1}\cdot{\dots}\cdot\eta^\flat_X(x_n)^{s_n})=x_1^{s_1}\cdot_M{\dots}\cdot_M x_n^{s_n}\text{,}\]
+for all \(x_i\in X\) and all \(s_i\in\{+,-\}\). Here, \(w^+=w\) and \(w^-=w^*\) for all words, \(x^+=x\) and \(x^-=x^{-M}\) for all elements \(x\in X\) of \(M\); and \(x_1^{s_1}\cdot_M{\dots}\cdot_M x_n^{s_n}\subseteq X\) actually denotes the union of the evaluation results of all nested binary parenthesizations of this formal composite in \(M\), with \(x_1^{s_1}\cdot_M{\dots}\cdot_M x_n^{s_n}=\{x_1^{s_1}\}\) for \(n=1\) and \(x_1^{s_1}\cdot_M{\dots}\cdot_M x_n^{s_n}=\{1_M\}\) for \(n=0\).
+\begin{proof}
+Let \(M=(X,1_M,\cdot_M,{}^{-M})\) be a mosaic, let \(\cX=D^!(X)\) denote the discrete poset on \(X\), and let \(\cX'=M^\sharp(\cX)\) denote its term poset. We retain the notation just introduced above to define \(A=(X,\alpha)\), and for the sake of readability, we suppress \(\eta^\flat_X\) by conflating \(x\in X\) with \(\eta^\flat_X(x)\in\cX'\). Pointedness of \(A\), strict unitality of \(A\) over \(\fM^\sharp\), and the identity \(1_A=1_M\) all immediately follow from the definitions of \(\alpha\) and \(1_A\).
+
+Discreteness of \(\cX\) makes the order bimodule property of \(\alpha:\cX'\to\cX\) equivalent to \(\alpha\circ(\to_{\cX'})\subseteq\alpha\); and concretely, this condition means that \(u\to_{\cX'}v\) implies \(\alpha(v)\subseteq\alpha(u)\) for all words \(u,v\in\cX'\). So, let \(u,v\in\cX'\) be words with \(u\to_{\cX'}v\). Again by discreteness, \(u\to_{\cX'}v\) is equivalent to \(v\) arising from \(u\) by any number of successive deletions of pairs of adjacent involutes of each other. For any nested binary parenthesization of the formal composite of \(v\) in \(M\), inserting a parenthesized pair \((x\cdot_M x^{-M})\) anywhere can only ever add new evaluation results in \(M\) because reversibility of mosaics guarantees \(1_M\in x\cdot_M x^{-M}\) for all \(x\in X\). Since we have \(u\to_{\cX'}v\), we can always successively insert the correct reducible pairs into any parenthesization for \(v\) to obtain a parenthesization for \(u\) without losing any of the original evaluation results. Thus, we have \(\alpha(v)\subseteq\alpha(u)\), and \(\alpha:\cX'\to\cX\) is indeed an order bimodule.
+
+Since \(\alpha\circ\mu^\sharp_\cX=\alpha\circ\eps^\flat_{F^\flat(X)}\) by corollary \ref{lax-algebra-simplification}, lax associativity of \(A\) over \(\fM^\sharp\) is equivalent to \(\alpha(x_1^{s_1}\cdot{\dots}\cdot x_n^{s_n})\subseteq\alpha(w_1^{s_1}\cdot{\dots}\cdot w_n^{s_n})\) for all \(s_i\in\{+,-\}\) and all \(x_i\in X\) and \(w_i\in\cX'\) with \(x_i\in\alpha(w_i)\). So, suppose we have \(s_i\in\{+,-\}\), \(x_i\in X\) and \(w_i\in\cX'\) with \(x_i\in\alpha(w_i)\). Consider any nested binary parenthesization \(P\) of the formal composite \(x_1^{s_1}\cdot_M{\dots}\cdot_M x_n^{s_n}\) in \(M\). By \(x_i\in\alpha(w_i)\), there exist parenthesizations for \(w_i\) which respectively evaluate to \(x_i\) in \(M\); and we can always formally invert and paste them into their corresponding occurrences of \(x_i^{s_i}\) in \(P\) to obtain a parenthesization for \(w_1^{s_1}\cdot{\dots}\cdot w_n^{s_n}\) without losing any evaluation results since \((a\cdot_M b)^{-M}=b^{-M}\cdot_M a^{-M}\) for all \(a,b\in X\) by lemma 2.4 of \cite{CHS}. Thus, we have \(\alpha(x_1^{s_1}\cdot{\dots}\cdot x_n^{s_n})\subseteq\alpha(w_1^{s_1}\cdot{\dots}\cdot w_n^{s_n})\), and \(A\) is laxly associative over \(\fM^\sharp\).
+
+To show that \(A\) is reversible, let \(x,y\in X\) be arbitrary. Notice that reversibility for \(u=v=1\in\cX'\) means \(y\in\alpha(x)\iff x\in\alpha(y)\), which is true by strict unitality of \(A\) over \(\fM^\sharp\). For all \(u,v\in\cX'\) with \(|u|=1\) and \(|v|=0\), reversibility means \(y\in\alpha(u^*\cdot x)\iff x\in\alpha(u\cdot y)\), which immediately follows from reversibility of \(M\) by definition of \(\alpha\). Analogously, we obtain reversibility for all \(u,v\in\cX'\) with \(|u|=0\) and \(|v|=1\). Now, assume that reversibility holds for all elements \(x,y\in X\) and all words \(u',v'\in\cX'\) with \(|u'|+|v'|\le m\), and let \(y\in\alpha(u^*\cdot x\cdot v^*)\) for some \(u,v\in\cX'\) with \(|u|+|v|=m+1\). By definition of \(\alpha\), this yields some nested binary parenthesization \(P\) for \(u^*\cdot x\cdot v^*\) which evaluates to \(y\) in \(M\). Splitting \(P\) at its root yields \(P=L\cdot_M R\) where \(L\) and \(R\) respectively parenthesize words \(w_L\in\cX'\) and \(w_R\in\cX'\) with \(w_L\cdot w_R=u^*\cdot x\cdot v^*\) and evaluation results \(l\in\alpha(w_L)\) and \(r\in\alpha(w_R)\) such that \(y\in l\cdot_M r\) in \(M\). In case \(w_L=u_1^*\) and \(w_R=u_0^*\cdot x\cdot v^*\) with \(u_0\cdot u_1=u\), we have \(l\in\alpha(w_L)=\alpha(u_1^*)\) and \(r\in\alpha(w_R)=\alpha(u_0^*\cdot x\cdot v^*)\). Again, since \((a\cdot_M b)^{-M}=b^{-M}\cdot_M a^{-M}\) for all \(a,b\in X\) by lemma 2.4 of \cite{CHS}, we can formally invert any parenthesization \(Q\) for \(u_1^*\) to obtain a parenthesization of \(u_1\) which evaluates exactly to the inverse elements of \(Q\)'s evaluation results in \(M\). Thus, \(l\in\alpha(u_1^*)\) implies \(l^{-M}\in\alpha(u_1)\), and using reversibility of \(M\) and lax associativity of \(A\) over \(\fM^\sharp\), we obtain \(r\in l^{-M}\cdot_M y=\alpha(l^{-M}\cdot y)\subseteq\alpha(u_1\cdot y)\) from \(y\in l\cdot_M r\). Since we have \(|u_1|=|u_1^*|=|w_L|\ge 1\), and thus \(|u_0|+|v|\le m\), applying the induction hypothesis to \(r\in\alpha(u_0^*\cdot x\cdot v^*)\) yields \(x\in\alpha(u_0\cdot r\cdot v)\). Using \(r\in\alpha(u_1\cdot y)\), lax associativity of \(A\) over \(\fM^\sharp\) implies \(x\in\alpha(u_0\cdot r\cdot v)\subseteq\alpha(u_0\cdot u_1\cdot y\cdot v)=\alpha(u\cdot y\cdot v)\). An analogous argument holds in case \(w_L=u^*\cdot x\cdot v_0^*\) and \(w_R=v_1^*\) with \(v=v_1\cdot v_0\) instead. Thus, \(A\) is reversible by induction. Moreover, we have \(\alpha(x^*)=\{x^{-M}\}\) by definition of \(\alpha\), and \(x^{-A}\in\alpha(x^*)\) by definition of \(x^{-A}\), so \(A\) is invertible with \(x^{-A}=x^{-M}\) for all \(x\in X\).
+\end{proof}
+\end{proposition}
+
+\begin{corollary}
+By the previous construction, every simultaneously partial and multivalued mosaic induces a simultaneously partial and multivalued hypogroup.
+\end{corollary}
+
+\begin{corollary}
+For a mosaic \(M=(X,1_M,\cdot_M,{}^{-M})\), every subset \(Y\subseteq X\) with \(1_M\in Y\) induces a hypogroup \(B\) on \(Y\) by the two constructions above, and \(B\) is invertible if and only if \(Y\) is closed under inversion in \(M\).
+\end{corollary}
+
+
+
+\printbibliography
+
+\end{document}
